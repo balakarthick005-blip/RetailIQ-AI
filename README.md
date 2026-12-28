@@ -1,247 +1,316 @@
-# RetailIQ — Day 1: synthetic retail data
-A learning prototype for Indian supermarket analytics and automation. All records and distributors are fictional.
+# RetailIQ AI
 
-## Run locally
-Requires Python 3.9+ (no dependencies for Day 1).
+**AI-powered retail intelligence and automated reporting for small and medium supermarkets.**
 
-```bash
-python scripts/generate_data.py
-python scripts/validate_data.py
+RetailIQ brings together sales analytics, inventory monitoring and AI-assisted business recommendations in one dashboard. It extracts data from an Oracle demonstration database, validates the resulting snapshots, and delivers daily reports through an automated email workflow.
+
+**Status:** Working local proof of concept · Synthetic data · Single-store demonstration
+
+[Overview](#overview) · [Architecture](#system-architecture) · [Demo results](#demo-results) · [Quick start](#quick-start) · [API](#api-reference) · [Automation](#automation) · [Limitations](#limitations-and-roadmap)
+
+## Overview
+
+### The problem
+
+Supermarkets that depend on manually reviewing billing exports or spreadsheets may struggle to see daily performance, identify stock shortages and share timely reports.
+
+### The solution
+
+RetailIQ demonstrates an end-to-end data pipeline that turns transaction and inventory records into store-level KPIs, evidence-linked AI recommendations and automated notifications. The goal is to reduce repetitive reporting work; no real-store time savings or revenue improvement have been measured.
+
+## Key features
+
+| Feature | What it does |
+| --- | --- |
+| Sales analytics | Net sales, bill count, units sold, average bill, estimated gross profit, margin and sales trends |
+| Inventory intelligence | Tracks current stock against reorder levels and identifies low-stock and out-of-stock products |
+| Interactive dashboard | Streamlit dashboard with date and category filters, sales, inventory, payment methods and AI insights |
+| Automated ETL | Read-only Oracle JDBC extraction, data validation, snapshot publication and previous-snapshot backups |
+| AI business advisor | Three sequential CrewAI agents using Gemini, structured recommendations and evidence references |
+| Reporting API | FastAPI endpoints for deterministic reports, cached AI insights and delivery tracking |
+| Smart email workflow | n8n selects a stock-alert or normal daily report; SQLite-based claim/confirmation reduces repeat sends |
+| Scheduled refresh | Windows Task Scheduler can refresh Oracle snapshots and AI reports before email dispatch |
+
+## System architecture
+
+```mermaid
+flowchart TD
+    ORA["Oracle database"] --> JDBC["Java JDBC extraction"]
+    SCHED["Windows Task Scheduler"] --> JDBC
+    JDBC --> ETL["Python ETL and validation"]
+    ETL --> CSV["Validated CSV snapshots"]
+    ETL --> BACKUP["Previous snapshot backups"]
+    CSV --> ANALYTICS["Python / Pandas analytics"]
+    ANALYTICS --> DASH["Streamlit dashboard"]
+    ANALYTICS --> API["FastAPI reporting service"]
+    API --> EVIDENCE["Aggregated evidence"]
+    EVIDENCE --> SALES["CrewAI: Sales analyst"]
+    EVIDENCE --> INV["CrewAI: Inventory analyst"]
+    SALES --> ADVISOR["CrewAI: Business advisor"]
+    INV --> ADVISOR
+    ADVISOR --> CACHE["Validated AI report cache"]
+    CACHE --> DASH
+    CACHE --> API
+    TIMER["n8n schedule / manual trigger"] --> N8N["n8n workflow"]
+    API --> N8N
+    N8N --> GATE{"Fresh data and AI ready?"}
+    GATE -->|No| STOP["Skip dispatch"]
+    GATE -->|Yes| CLAIM["Claim delivery via API"]
+    CLAIM <--> LEDGER[("SQLite delivery ledger")]
+    CLAIM --> SEND{"Should send?"}
+    SEND -->|No| STOP
+    SEND -->|Yes| STOCK{"Stock shortage?"}
+    STOCK -->|Yes| ALERT["Stock-alert email"]
+    STOCK -->|No| NORMAL["Daily report email"]
+    ALERT --> CONFIRM["Confirm delivery via API"]
+    NORMAL --> CONFIRM
+    CONFIRM --> LEDGER
 ```
 
-Default seed: 42. Default date window: 2026-09-29 to 2026-12-27 inclusive.
-Use `python scripts/generate_data.py --seed 42 --end-date 2026-12-27` for explicit reproducibility. Scripts replace the four generated raw CSVs; do not run against a folder containing real retailer data.
+The ETL script publishes a validated snapshot and runs the AI-report refresh when appropriate. The dashboard and reporting API read the snapshots, not a live transaction stream. Gemini receives aggregated evidence rather than raw transaction lines. The email workflow consumes the combined report without generating a new AI response on every request.
 
-## Data dictionary
-- suppliers.csv: 20 fictional suppliers (supplier_id PK, supplier_name, city).
-- products.csv: 200 SKUs (product_id PK, product_name, category, pack_size, supplier_id FK, cost_price, selling_price, reorder_level).
-- sales.csv: 10,000 individual bill line items, not 10,000 separate bills (sale_id PK, bill_id groups line items, sale_date, sale_time, product_id FK, quantity, unit_price, discount_amount, total_amount, payment_method). Same timestamp and payment method for every bill. Total_amount = quantity × unit_price − discount_amount.
-- inventory.csv: 200 end-of-period product snapshots (inventory_id PK, product_id FK, snapshot_date, opening_stock, stock_received, stock_sold, current_stock, reorder_level). All stock quantities refer to SKU units, not kilograms or litres. Current stock = opening stock + receipts − sold quantity. Low stock: 0 < current stock <= reorder level; out of stock: current stock = 0.
+## Technology stack
 
-Prices use INR and monetary fields are two-decimal strings; use DECIMAL/NUMERIC in SQL. Prices and shopping patterns are illustrative and not market-verified. Sales include weekend/evening weighting and occasional discounts, but there is no GST breakdown, dated receiving history, returns, wastage, customer identity, real customer data, or validated forecasting scenario. Receipts are period totals; intra-period stock availability cannot be inferred.
+| Layer | Technologies |
+| --- | --- |
+| Database and extraction | Oracle SQL, PL/SQL, Java, JDBC |
+| Transformation and analytics | Python 3.11, Pandas |
+| Dashboard | Streamlit |
+| Backend and validation | FastAPI, Uvicorn, Pydantic |
+| Generative AI | CrewAI, Google Gemini |
+| Automation | n8n, Docker Desktop, SMTP |
+| Delivery state | SQLite |
+| Scheduling | PowerShell, Windows Task Scheduler |
+| Version control | Git and GitHub |
 
-## Next phase
-Create PostgreSQL schema and load CSVs through an ETL pipeline. Empty directories for future phases are placeholders.
+## Demo results
 
-# RetailIQ Day 2 — Oracle 10g ETL
+All records, suppliers and transactions are **synthetic**, not actual supermarket data.
 
-1. Connect to the RETAILIQ schema in SQL*Plus. Create the tables only once by running @ followed by the quoted absolute path to database/create_tables.sql, or run the statements manually. Do not do both. Oracle DDL commits automatically, so if one statement fails, inspect the already-created tables before retrying.
-2. In the VS Code terminal from the RetailIQ folder: python etl/generate_load_sql.py
-3. In SQL*Plus connected as RETAILIQ, run @ followed by the quoted absolute path to database/load_data.sql. Passwords are not included in any script. The generated script uses MERGE keyed by the primary ID, commits only at the end, and exits SQL*Plus with rollback on an SQL error. Reconnect if it exits.
-4. Run @ followed by the quoted absolute path to database/verify_data.sql.
+The original dataset covers 29 September–27 December 2026. A controlled SQL demonstration adds the next day and simulates replenishment of inventory.
 
-Expected data: 20 suppliers, 200 products, 10,000 sales lines, 200 inventory rows, INR 1,734,428.55 total revenue, 2,414 bills, 15,157 sold units, 16 low-stock and 4 out-of-stock products, 0 mismatched_stock.
+| Metric | Original snapshot | Updated demo snapshot |
+| --- | ---: | ---: |
+| Sales lines | 10,000 | 10,140 |
+| Unique bills | 2,414 | 2,448 |
+| Units sold | 15,157 | 15,376 |
+| Net sales | ₹17,34,428.55 | ₹17,62,617.30 |
+| Estimated gross profit | ₹3,66,257.55 | ₹3,73,081.30 |
+| Average bill | ₹718.49 | ₹720.02 |
+| Products | 200 | 200 |
+| Fictional suppliers | 20 | 20 |
+| Low-stock products | 16 | 0 |
+| Out-of-stock products | 4 | 0 |
 
-No third-party Python libraries needed. This is a local single-demo-batch ETL bridge, not a modern live database connector. Reimporting the same dataset is idempotent; do not use different independently generated datasets with overlapping IDs, as MERGE updates the old records. Do not use a production schema. Dates use Oracle DATE literals; sales times are stored as HH:MM:SS text. Oracle 10g is obsolete; use a supported database version for later production integrations.
+The update intentionally copies 140 sales lines from the previous synthetic day under new IDs and models stock receipts; it is not a forecast or a measured business outcome. The repository's raw CSV files contain the original dataset; the updated values were observed in a locally refreshed Oracle snapshot.
 
-Python validation and SQL generation were tested; live Oracle execution requires your local server.
+### Data model
 
-# RetailIQ Day 3 dashboard
+| Dataset | Grain | Key |
+| --- | --- | --- |
+| `suppliers.csv` | One fictional supplier | `supplier_id` |
+| `products.csv` | One SKU | `product_id` |
+| `sales.csv` | One bill line item | `sale_id`; `bill_id` groups lines |
+| `inventory.csv` | One period-end snapshot per SKU | `inventory_id` |
 
-From the RetailIQ folder:
-python -m pip install -r dashboard/requirements.txt
-python -m streamlit run dashboard/app.py
+- Net sales = sum of quantity × unit price − discounts.
+- Estimated gross profit = net sales − cost of units sold using catalog cost.
+- Current stock = opening stock + receipts − sold units.
+- Low stock: positive stock at or below reorder level. Out of stock: zero units.
+- Stock KPIs describe the latest inventory snapshot, not the selected sales period. Category filters restrict both sales and inventory; bill metrics use the selected sales lines.
 
-Demo CSVs are the default. To show your Oracle data, use the graphical SQL*Plus application already working on your machine. Connect to RETAILIQ and run @ followed by the quoted absolute path to database/export_dashboard.sql. At the prompt enter the full existing data\processed directory without quotes. The exporter replaces the three dashboard CSVs there. Check the CSVs have correct headers, 200/10000/200 rows, and no Oracle errors. In the dashboard select Oracle export and use Refresh data. This manual export is not a live connection.
+## Quick start
 
-Inventory is a single snapshot and does not change with the sales date filter. Category filters apply to both. Gross profit uses catalog cost; no taxes or returns are modeled. Dashboard metrics reflect filtered line items, not full bills when a product category filter is active.
+### 1. Run the dashboard with the included demo data
 
-The Python analytics were tested with Day 1 data; live Streamlit rendering and Oracle export require your laptop.
+The public repository includes fictional CSVs. Oracle, Gemini and n8n are not required for this basic dashboard demonstration.
 
-# Day 4 — Local RetailIQ API and n8n workflow
+Use Python 3.11 and run from the repository root in PowerShell:
 
-In the RetailIQ root:
-python -m pip install -r backend/requirements.txt
-python -m uvicorn backend.api:app --host 0.0.0.0 --port 8000
+```powershell
+git clone https://github.com/balakarthick005-blip/RetailIQ-AI.git
+cd RetailIQ-AI
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r dashboard/requirements.txt
+.\.venv\Scripts\python.exe scripts/validate_data.py
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py --server.address 127.0.0.1
+```
 
-The API is unauthenticated and only for synthetic local-demo data. Binding to 0.0.0.0 enables Docker Desktop access; keep it on a trusted network, do not publish the port on the internet, and stop the process after the demo. Real retail data needs authentication and proper network restrictions.
-Open http://localhost:8000/docs and test GET /report (default source=processed, the manual Oracle CSV export). Or test http://localhost:8000/report?source=raw for synthetic raw CSVs. Reports default to the latest available sales date, NOT necessarily today. Check data_stale and inventory_snapshot_date; the API never refreshes Oracle itself. The processed source is refreshed only when you export manually, as in Day 3.
+Open [http://127.0.0.1:8501](http://127.0.0.1:8501) and select the original demo CSV source if necessary. The historical demo data can correctly show as stale; an existing Oracle snapshot and generated AI report are not included in the repository.
 
-Start n8n using Docker Desktop or reuse an existing instance. Import workflows/retailiq_report.json via the n8n editor menu (Import from file). It has three nodes: Manual Trigger -> Get Retail Report -> Stock Shortage? Output of the IF node branches on has_stock_alerts. For Docker Desktop HTTP request URL uses host.docker.internal; for native n8n use localhost:8000. If the current n8n version imports the IF node differently, configure a Boolean condition with expression {{$json.has_stock_alerts}} and operation is true.
-Execute manually. Inspect the true output (20 shortage items in a stock_alerts array), subject and message. No email is sent by this starter workflow. To deliver emails, connect a Send Email node on each output, set SMTP credentials locally, recipient to your own test address, subject = {{$json.subject}} and text = {{$json.message}}. Test only once before enabling a schedule. Do not share passwords.
-After successful manual tests, add Schedule Trigger, set daily time 08:00 Asia/Kolkata, connect it to Get Retail Report, save/publish or activate, depending on n8n version. Unpublish/deactivate when no longer testing. Keep the API running; repeated scheduled alerts require deduplication for production. The dataset is a static demo so a stale warning will eventually appear.
+### 2. Enable the API and optional AI features
 
-FastAPI endpoints tested locally on the Day 1 dataset and a simulated processed copy; n8n JSON structure checked, not executed in an actual n8n instance.
+Install component dependencies into the same virtual environment. Dependencies use version ranges rather than a fully locked environment; verify compatibility with `pip check`.
 
-# Day 5: CrewAI intelligent retail agents
-Copy these files into your existing RetailIQ project. The Day 3 dashboard and Day 4 API are prerequisites.
-Use Python 3.11 or 3.12 for a separate virtual environment if your installed CrewAI dependencies conflict.
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt -r ai_agents/requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m uvicorn backend.api:app --host 127.0.0.1 --port 8001
+```
 
-1. Keep FastAPI running in one terminal:
-   python -m uvicorn backend.api:app --host 0.0.0.0 --port 8001
-2. Install dependencies in a second terminal from RetailIQ:
-   python -m pip install -r ai_agents/requirements.txt
-3. Run without an LLM first:
-   python -m ai_agents.run_crew --preview
-   The default source is processed (Oracle CSV export). For demo raw CSVs: add --source raw.
-4. In the project-root .env file, add RETAILIQ_MODEL=gemini/<model id you can access> and GEMINI_API_KEY=<your key>. See ai_agents/.env.example. Do not commit this file, expose the key, or paste it into chat. Use the model from your earlier CrewAI training if still available.
-5. Run:
-   python -m ai_agents.run_crew
-   The script will call three agents, validate the final report structure and evidence IDs, then save a JSON report in reports/.
-   
-The LLM provider receives the synthetic aggregated KPI packet and product-level shortage facts, not individual customer identities or raw transaction lines. Do not use real retailer data without appropriate consent and privacy safeguards. The source is still a manual Oracle CSV export. The report labels the date and includes stale-data warnings. Two full seven-day windows are compared only when all dates have records. Missing days are not treated as zero. No exact purchase quantities are calculated. Pydantic validates structure and evidence IDs, not whether every model claim is correct; human review remains necessary. No email or ordering is triggered by this script. The model can cost money or consume your provider quota.
-   
-Test status: the evidence builder and report schema were tested against simulated Oracle exports via the existing FastAPI app. CrewAI and provider calls require the user's installed packages and valid API key; they were not executed here.
+Open [API documentation](http://127.0.0.1:8001/docs) or [the synthetic-data report](http://127.0.0.1:8001/report?source=raw).
 
+In a second terminal, preview the evidence without using a model or API key:
 
-# Day 6: Integration
-Back up backend/api.py, dashboard/app.py and ai_agents/run_crew.py, then merge this add-on into the existing RetailIQ folder. It replaces those three files and adds report_cache.py and delivery.py. No extra dependencies beyond prior days. Keep the .env and reports/ from Day 5. Add .retailiq_state/ and reports/ to .gitignore if these data should not be committed.
+```powershell
+.\.venv\Scripts\python.exe -m ai_agents.run_crew --source raw --preview
+```
 
-1. Stop and restart FastAPI from the project root:
-   python -m uvicorn backend.api:app --host 0.0.0.0 --port 8001
-2. Run python -m ai_agents.run_crew. If your Day 5 evidence matches, it reuses the saved report without Gemini calls. --force deliberately regenerates; use only if desired. For raw CSV source add --source raw.
-3. Restart Streamlit:
-   python -m streamlit run dashboard/app.py
-   Select Oracle export, then AI insights. The insights are for the latest full store, not active filters.
-4. Test http://localhost:8001/report-with-ai. ai_status=ready means a matching cached report exists. The message now includes AI recommendations. If missing or mismatched, the deterministic report still works and explains why AI is unavailable.
+For optional Gemini-powered recommendations, create a local `.env` in the project root with your own valid model ID and credentials:
 
-n8n: before editing, leave scheduling unpublished; export a backup JSON from your existing workflow. Change ONLY the existing Get Retail Report node URL to http://host.docker.internal:8001/report-with-ai (GET). The true email node already uses $json.message, so AI text appears automatically. For the normal report use $json.message too, or append $json.ai_message to its existing text. Test once manually on your own address before adding deduplication.
+```dotenv
+RETAILIQ_MODEL=gemini/<available-model-id>
+GEMINI_API_KEY=<your-own-key>
+```
 
-Optional persistent duplicate prevention:
-- Insert HTTP Request named Claim Delivery between Get Retail Report and Stock Shortage?. Set method POST, URL http://host.docker.internal:8001/delivery/claim. Send Body ON, JSON content type, Specify Body Using JSON, expression: {{ { report: $json, recipient_scope: "demo-owner" } }}. Use the same fixed recipient_scope for the same recipient/store; choose a different test scope only for a deliberate repeat test. The response carries the original report plus should_send, delivery_key and claim_token. Stale datasets are blocked.
-- Insert IF named Should Send? after Claim Delivery, before Stock Shortage?. Boolean {{$json.should_send}} is true. Connect true -> original Stock Shortage?; false can end.
-- After both Send Email nodes, connect a single HTTP Request named Confirm Delivery (only success output, do not continue on email error). POST http://host.docker.internal:8001/delivery/complete with JSON expression {{ { delivery_key: $("Claim Delivery").first().json.delivery_key, claim_token: $("Claim Delivery").first().json.claim_token } }}. It marks the report sent persistently.
-- Execute once to your own address. Repeat with same scope/evidence: Should Send? should be false. A failed send leaves a pending reservation for 15 minutes; the next attempt can retry after that. A crash after SMTP acceptance but before confirmation can still duplicate mail; this is not exactly-once delivery. Do not publish before manual verification. API is unauthenticated local demo only; do not expose it or real data publicly.
-- The ledger stores keys, tokens and timestamps in .retailiq_state/delivery.sqlite3. Keep this file to preserve duplicate protection. Restarting the service does not clear it.
-- Day 6 does NOT automate the legacy Oracle export or automatic paid CrewAI calls. Run the export and the CLI when underlying data changes. Freshness warnings remain, and emails with stale data are suppressed by the optional delivery gate.
+```powershell
+.\.venv\Scripts\python.exe -m ai_agents.run_crew --source raw
+```
 
-Test status: API cache matching, fallback, duplicate claim, completion, ledger persistence and changed data were tested with synthetic fixtures. Live n8n email delivery and Streamlit rendering must be tested on the user's laptop.
+The CLI can generate a historical demo recommendation, but freshness checks still block stale reports from automated email dispatch. Model calls may incur charges. Existing reports are reused when the evidence matches; `--force` explicitly regenerates them.
 
+### 3. Configure the optional Oracle pipeline
 
-# Day 7: Oracle JDBC refresh
-Merge only the new files into your existing RetailIQ project. No existing files are replaced and no new Python dependencies are required. Keep your current .env, reports, n8n and delivery database.
+The original demonstration uses Oracle 10g on Windows with its bundled JDK and JDBC driver. This is a legacy compatibility demonstration, not a recommended database version for production.
 
-## Step 1 — Test extraction
-Keep n8n unpublished. Avoid refreshing the dashboard or executing n8n while the files are being published. From the RetailIQ root in PowerShell:
+- Use a dedicated disposable demo schema named `RETAILIQ`, never a real store schema.
+- The exporter currently expects `127.0.0.1:1521:orcl` and Oracle Home at `C:\oracle\product\10.2.0\db_1`. Adjust the local code for other compatible environments.
+- In SQL*Plus connected to the demo schema, run `database/create_tables.sql` once. Oracle DDL commits automatically.
+- Generate the import script with `.\.venv\Scripts\python.exe etl/generate_load_sql.py`.
+- In SQL*Plus, execute the generated `database/load_data.sql` using its absolute path, then execute `database/verify_data.sql`. Reimporting the same dataset uses MERGE; different datasets with overlapping IDs can overwrite existing records.
+- Start the API before a full refresh. Run the following reviewed project scripts from the root:
+
 ```powershell
 .\scripts\refresh_retailiq.ps1 -ExportOnly
-```
-Enter RETAILIQ's Oracle password into the credential dialog (not the Gemini key). Expected on your current dataset: products.csv 200, sales.csv 10000, inventory.csv 200; net revenue 1,734,428.55. Existing CSVs are replaced only after the new export passes the existing analytics validation and date-regression checks. The exporter uses one read-only transaction. Previous directories are retained under .retailiq_state/export_backups; remove old backups only when no recovery is needed. The directory swap has a short possible read gap; don't concurrently refresh n8n or dashboard while publishing. Failed validation leaves the prior processed directory unchanged. A hard crash between renames may require restoring the latest backup by hand; verify no running refresh process before removing an abandoned refresh.lock.
-
-## Step 2 — AI refresh
-FastAPI must be running on port 8001. Run:
-```powershell
 .\scripts\refresh_retailiq.ps1
 ```
-This exports and validates again, runs CrewAI only when its evidence cache does not match, and checks the combined API. It refuses AI refresh for stale data. This does not create new sales, change Oracle data, or send an email. The exported dataset reflects whatever is currently in Oracle. Historical 2026-12-27 data will eventually be stale by policy. The existing evidence limitation label says manual export; treat that as a conservative legacy label describing the snapshot-based—not live—data source.
 
-## Step 3 — Optional credential storage for later scheduling
-Only if you want unattended refresh on this Windows account:
+The first command extracts and validates CSVs without generating an AI report. The second also refreshes the AI report and verifies the combined reporting API; stale data prevents a successful AI refresh. Neither sends an email. Select Oracle snapshot in the dashboard after a successful extraction.
+
+For the existing Windows setup, `scripts/start_retailiq.ps1` starts the local API and dashboard and attempts to reuse the existing n8n Docker container named `n8n`. It does not provision Oracle, create a new n8n instance or publish a workflow.
+
+## API reference
+
+Base URL: `http://127.0.0.1:8001`
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Service health |
+| GET | `/report?source=raw` | Report from bundled demo CSVs |
+| GET | `/report` | Report from processed Oracle snapshot (default) |
+| GET | `/report-with-ai?source=raw` | Combined demo report and matching cached AI recommendations |
+| GET | `/report-with-ai` | Combined report from processed snapshot |
+| POST | `/delivery/claim` | Reserve a delivery for current report and recipient scope |
+| POST | `/delivery/complete` | Mark the reserved delivery as sent after successful email-node execution |
+
+The `/report` endpoint also accepts `report_date=YYYY-MM-DD`. The default is the latest available sales date, not necessarily today. A successful health response does not mean the dataset or AI cache is ready. API endpoints are unauthenticated and for a trusted local demonstration only.
+
+## AI decision support
+
+The agent pipeline separates calculation from interpretation:
+
+1. **Retail Sales Analyst:** interprets verified daily sales and compares complete weekly periods.
+2. **Inventory Analyst:** prioritizes stockouts and low-stock items.
+3. **Retail Business Advisor:** combines both findings into prioritized, evidence-linked recommendations.
+
+Python computes the KPIs; the model interprets those values. Pydantic checks the report structure and evidence references, but that does not independently prove every model statement is correct. Recommendations require human review. The system does not automatically place purchase orders or predict future demand.
+
+## Automation
+
+### n8n email workflow
+
+The private live workflow was configured locally; credential-bearing exports are intentionally excluded from the public repo. The following describes how to recreate it without sharing credentials.
+
+1. Manual Trigger or Schedule Trigger → HTTP GET `/report-with-ai`.
+2. **Report Ready?** Boolean expression `{{ $json.ai_status === 'ready' && $json.data_stale === false }}` is true.
+3. **Claim Delivery:** POST `/delivery/claim` with the report and a stable recipient scope.
+4. **Should Send?** Boolean `{{ $json.should_send }}` is true.
+5. **Stock Shortage?** Boolean `{{ $json.has_stock_alerts }}` selects one of two SMTP email nodes.
+6. Each email node uses the report subject and message.
+7. Both successful email outputs connect to **Confirm Delivery**, POST `/delivery/complete`.
+
+For the claim body, use n8n's JSON body mode and the expression:
+
+```javascript
+{{ { report: $json, recipient_scope: "demo-owner" } }}
+```
+
+For confirmation, using the exact node name shown above:
+
+```javascript
+{{ { delivery_key: $("Claim Delivery").first().json.delivery_key,
+     claim_token: $("Claim Delivery").first().json.claim_token } }}
+```
+
+Use your own SMTP credentials and test recipient on both branches. Leave the false outputs of Report Ready? and Should Send? unconnected. Do not confirm delivery on an email error. For local Docker Desktop, the demonstrated API URL is `http://host.docker.internal:8001`; the backend must be reachable from the container. If binding the API to `0.0.0.0` for this purpose, restrict network access with the host firewall and never expose the demo API publicly.
+
+### Daily scheduling
+
+On the existing Windows environment:
+
+| Suggested time (IST) | Task |
+| --- | --- |
+| 07:30 | Refresh Oracle snapshot, validate, refresh matching AI report |
+| 08:00 | Trigger n8n delivery workflow after readiness checks |
+
+To allow unattended Oracle refresh under the same Windows user, run the reviewed credential-saving script and use the saved credential switch:
+
 ```powershell
 .\scripts\save_oracle_credential.ps1
 .\scripts\refresh_retailiq.ps1 -UseSavedCredential
 ```
-The credential is protected with Windows user/machine-bound encryption via Export-Clixml, under LOCALAPPDATA, outside the repository. A process running as your user can access it; this is a local demo setup, not a production secrets vault. The Task Scheduler job must run as the same Windows user. Do not share the credential file. Delete it if no longer required.
 
-Before enabling scheduled emails, verify fresh AI report, no duplicate and correct recipient. The current refresh does not trigger email or change n8n. Set up scheduling after manual validation; avoid overlapping reads and export jobs. Keep the old Oracle/JDK local and do not expose the API or Oracle to the internet. Add .retailiq_state/, reports/, *.class, and any private store CSVs to .gitignore; never commit .env or credentials.
+Schedule the second command in Windows Task Scheduler using the project root as the working directory. The Oracle credential is stored outside the repository using Windows user/machine-bound encryption. Verify the return code, service availability, time zone and recipient before enabling scheduled emails. These are independent schedules rather than a success-dependent orchestrator.
 
+## Repository structure
 
-# RetailIQ — Retail analytics and AI automation
-
-A local proof-of-concept for small/medium supermarket owners who need daily sales visibility, stock alerts and actionable reports without manually combining billing spreadsheets.
-
-## What it does
-
-- Extracts sales, product and inventory data from a legacy Oracle 10g demo database using the installed JDBC driver.
-- Validates and backs up CSV snapshots before publishing them.
-- Computes sales, bills, units, average bill, estimated gross profit, category and product performance, payment usage and inventory exceptions using Python/Pandas.
-- Presents filters, charts, inventory and evidence-based recommendations in Streamlit.
-- Uses three sequential CrewAI agents (sales analyst, inventory analyst, business advisor) with a Gemini model for structured recommendations; reuses a cached report only when evidence matches.
-- Provides FastAPI endpoints for reporting and local delivery tracking.
-- Uses n8n to branch between stock-alert and normal-report emails; blocks stale or AI-unready data and ordinarily suppresses duplicate deliveries.
-- Supports Windows Task Scheduler for local unattended refresh.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  O[Oracle 10g] --> E[JDBC + Python ETL]
-  T[Windows scheduler] --> E
-  E --> C[Validated CSV snapshots]
-  C --> A[Python analytics]
-  A --> D[Streamlit dashboard]
-  A --> F[FastAPI]
-  F --> G[CrewAI + Gemini]
-  G --> R[Validated AI cache]
-  R --> F
-  F --> D
-  F --> N[n8n workflow]
-  N --> L[SQLite claim/complete]
-  N --> M[SMTP reports]
+```text
+RetailIQ-AI/
+├── ai_agents/        Evidence, CrewAI agents, output schemas, cache
+├── backend/          FastAPI service and SQLite delivery logic
+├── dashboard/        Streamlit dashboard and KPI calculations
+├── data/raw/         Public synthetic CSV datasets
+├── database/         Oracle schema, SQL scripts and Java exporter
+├── etl/              SQL import generation and Oracle refresh
+├── notebooks/        Exploratory data analysis
+├── scripts/          Data generation, validation, refresh and startup
+├── tests/            Reserved for automated tests
+├── workflows/        Reserved for sanitized n8n workflow templates
+└── README.md
 ```
 
-## Technologies
+Runtime exports, AI reports, credentials and delivery state are maintained locally and are not required for the basic CSV demo.
 
-Python 3.11, Pandas, Oracle SQL/PLSQL, JDBC (legacy local driver), Streamlit, FastAPI, CrewAI, Gemini, n8n, Docker Desktop, SQLite, PowerShell and Windows Task Scheduler.
+## Validation and demonstrated scenarios
 
-## Demo dataset and validated scenarios
+| Scenario | Observed outcome in the local demo |
+| --- | --- |
+| Oracle JDBC extraction | Original 10,000 sales lines extracted |
+| Invalid Oracle credential | Refresh failed and retained the previous snapshot |
+| Data validation and backup | New snapshot validated before publication |
+| AI evidence changed | Old recommendation became unavailable until refreshed |
+| Matching AI cache | Reused existing evidence-matched report |
+| Stock shortage branch | Alert email accepted by SMTP and confirmation completed |
+| No-shortage branch | Normal report accepted by SMTP and confirmation completed |
+| Repeated report | Delivery claim suppressed a repeated send |
+| Scheduled refresh manual test | Windows Task Scheduler returned result 0 |
 
-The original synthetic snapshot contains 200 SKUs, 20 fictional suppliers, 10,000 sales lines across 2,414 bills and 200 inventory snapshots. Reported net sales for the original 90-day window: INR 1,734,428.55; catalog-cost gross profit estimate INR 366,257.55; 16 low-stock and 4 out-of-stock products. A controlled 28-Dec-2026 demo update adds 140 lines and 34 bills, with simulated receipts bringing all 200 SKUs above reorder threshold. This intentionally repeats the preceding synthetic day's transaction pattern under new IDs; it is not a forecast or real store result.
+These are development/demo observations, not a claim of automated test coverage or production reliability. A future unattended scheduled email and sustained real-store operation have not yet been verified.
 
-Local tests observed:
-- Oracle JDBC authentication and extraction of all 10,000 original lines.
-- CSV validation and backup; failed Oracle authentication stopped the pipeline without replacing the prior export.
-- AI cache reuse and fresh generation after changed evidence.
-- Windows scheduled task manual launch with result 0; morning schedule configured.
-- Both n8n email paths and successful delivery confirmation; repeat of the original report skipped.
-- AI readiness gate accepted valid data after correcting the expression; stale and missing-AI paths are configured guards, not fully live-tested.
+## Limitations and roadmap
 
-A real future scheduled email and sustained live-store operation are not yet verified.
+- **Data:** snapshot-based, not real-time; current catalog cost rather than historical purchase cost; no GST, returns, wastage, dated supplier receipts or customer identity in the demo.
+- **AI:** evidence-linked suggestions are not forecasts, guaranteed factual conclusions or exact replenishment plans.
+- **Delivery:** persistent claim/confirmation reduces duplicates but is not exactly-once. SMTP acceptance followed by failed confirmation can lead to a retry and duplicate mail. SMTP acceptance does not guarantee inbox delivery.
+- **Scheduling:** independent refresh and email schedules require monitoring. A previously fresh snapshot may remain eligible after a refresh failure. Concurrent reads may briefly fail during the snapshot directory swap; crash recovery may require manual restoration.
+- **Security:** legacy Oracle/JDK and unauthenticated local endpoints are not production-ready. Never publish keys, passwords, private data, cached reports, delivery tokens or credential-bearing workflow exports.
 
-## Run on the existing Windows setup
+Next milestones: integrate an actual retailer-approved billing export or API, migrate to a supported database, add authentication and TLS, implement stronger orchestration and monitoring, add automated regression tests, and validate a supervised pilot before commercial deployment.
 
-Run from the project root with the previously verified Python 3.11 .venv. Dependencies for a new environment are documented in dashboard/requirements.txt, backend/requirements.txt and ai_agents/requirements.txt; use a separate virtual environment and verify with pip check. Provider model availability and versions can change. Configure the root .env locally with RETAILIQ_MODEL and GEMINI_API_KEY. Never commit it.
+## Author
 
-The JDBC refresh expects Oracle at 127.0.0.1:1521:orcl, username RETAILIQ and the legacy Java/JDBC files under C:\oracle\product\10.2.0\db_1. Oracle 10g is obsolete; this is a local learning demo. Keep existing Oracle setup and data intact. New installation: see DAY2.md for schema/import, DAY3.md through DAY7.md for incremental setup. Do not rerun schema or demo mutations against a real database.
+**Karthick B** — Data Analytics, Python, Data Science & AI Automation
 
-Start Docker Desktop and existing Oracle services first. Review scripts before unblocking downloaded PowerShell files.
+- [GitHub](https://github.com/balakarthick005-blip)
+- [Portfolio](https://karthick-portfolio-brown.vercel.app/)
 
-```powershell
-.\scripts\start_retailiq.ps1
-```
-
-Or start FastAPI and Streamlit separately:
-```powershell
-python -m uvicorn backend.api:app --host 0.0.0.0 --port 8001
-python -m streamlit run dashboard/app.py
-```
-
-Dashboard: http://localhost:8501; API docs: http://localhost:8001/docs; existing n8n: http://localhost:5678.
-
-Refresh Oracle + AI (does not send email):
-```powershell
-.\scripts\refresh_retailiq.ps1
-```
-For unattended refresh after saving Windows user-bound Oracle credentials separately:
-```powershell
-.\scripts\refresh_retailiq.ps1 -UseSavedCredential
-```
-Schedule refresh at 07:30 IST and n8n at 08:00 IST only after verifying recipients, readiness gate, timezone and fresh data. The schedules are independent and require the machine/services to be available; stale data blocks delivery. Do not send the demo report to actual clients without permission.
-
-## Folder structure
-
-```
-data/raw/           synthetic source CSVs
-data/processed/     validated Oracle snapshots
-database/          schema, SQL scripts, JDBC exporter
-etl/               load scripts and extraction/validation
-dashboard/         Streamlit UI and analytics
-backend/           FastAPI and delivery ledger
-ai_agents/         evidence, CrewAI, schema and cache
-workflows/         n8n workflow exports (sanitized)
-scripts/           startup, data generator and refresh
-reports/           generated AI reports (local)
-.retailiq_state/   delivery ledger, locks and backups (local)
-```
-
-## API
-
-GET /health, GET /report, GET /report-with-ai, POST /delivery/claim, POST /delivery/complete. Local demo endpoints have no authentication and must not be exposed on the public internet. Docker accesses the backend through host.docker.internal:8001.
-
-## Limitations and next steps
-
-Snapshot-based reporting (not real-time), catalog cost estimates instead of historical purchase costs, no GST/returns/forecasting, no live supplier availability or lead times. The cached AI JSON may retain the earlier manual-export label; automated extraction is now implemented. Two independent schedules do not guarantee refresh success; monitor the refresh task. Concurrent snapshot reads may briefly fail during directory replacement. SMTP acceptance followed by failed confirmation can still cause repeat delivery on retry; not exactly-once. Data stops at the last available simulated business day, so scheduled delivery eventually becomes stale. Production needs a supported database, authentication, permissions/TLS, monitoring, secrets management, reliable orchestration, real billing integration and retailer validation. No claim of business revenue impact.
-
-## Security before GitHub
-
-Never publish .env, API keys, SMTP credentials, exported Windows credential XML, private store data, cached reports, delivery tokens, database backups, generated class files or virtual environments. Review the final n8n JSON for credential names/IDs, private email addresses and pinned data before publishing. Keep only fictional data explicitly intended for public release. See GITHUB_CHECKLIST.md.
