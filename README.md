@@ -31,6 +31,24 @@ RetailIQ demonstrates an end-to-end data pipeline that turns transaction and inv
 | Smart email workflow | n8n selects a stock-alert or normal daily report; SQLite-based claim/confirmation reduces repeat sends |
 | Scheduled refresh | Windows Task Scheduler can refresh Oracle snapshots and AI reports before email dispatch |
 
+## Dashboard & System Preview
+
+### Store Overview
+![Store Overview](screenshots/dashboard-overview.png)
+
+### Sales Analytics
+![Sales Analytics](screenshots/sales-analytics.png)
+
+### Inventory Monitoring
+![Inventory Monitoring](screenshots/inventory.png)
+
+### AI-Powered Business Recommendations
+![AI Insights](screenshots/ai-insights.png)
+
+### n8n Workflow Automation
+![n8n Workflow](screenshots/n8n-workflow.png)
+
+
 ## System architecture
 
 ```mermaid
