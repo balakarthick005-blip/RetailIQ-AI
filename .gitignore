@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.pyc
+*.class
+
+.env
+.env.*
+!.env.example
+
+.retailiq_state/
+reports/
+data/processed/
+*.credential.xml
+*.log
+database/load_data.sql
+# Additional exclusions
+venv/
+.streamlit/secrets.toml
+workflows/*private*.json
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# Private n8n workflow exports
+workflows/*.json
+!workflows/retailiq_public.json

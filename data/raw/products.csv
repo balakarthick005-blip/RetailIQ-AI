@@ -1,0 +1,201 @@
+product_id,product_name,category,pack_size,supplier_id,cost_price,selling_price,reorder_level
+P0001,Ponni Rice 5 kg,Grains & Rice,5 kg,SUP001,253.00,350.00,22
+P0002,Ponni Rice 500 g,Grains & Rice,500 g,SUP001,28.00,35.00,23
+P0003,Idli Rice 5 kg,Grains & Rice,5 kg,SUP001,231.00,300.00,14
+P0004,Basmati Rice 500 g,Grains & Rice,500 g,SUP001,44.00,65.00,11
+P0005,Wheat Flour 5 kg,Grains & Rice,5 kg,SUP001,206.00,275.00,10
+P0006,Wheat Flour 1 kg,Grains & Rice,1 kg,SUP002,46.00,55.00,9
+P0007,Ponni Rice 2 kg,Grains & Rice,2 kg,SUP002,98.00,140.00,17
+P0008,Ponni Rice 1 kg,Grains & Rice,1 kg,SUP002,59.00,70.00,20
+P0009,Idli Rice 500 g,Grains & Rice,500 g,SUP002,26.00,30.00,18
+P0010,Wheat Flour 500 g,Grains & Rice,500 g,SUP002,21.00,28.00,17
+P0011,Idli Rice 2 kg,Grains & Rice,2 kg,SUP003,99.00,120.00,7
+P0012,Wheat Flour 2 kg,Grains & Rice,2 kg,SUP003,92.00,110.00,8
+P0013,Basmati Rice 2 kg,Grains & Rice,2 kg,SUP003,222.00,260.00,18
+P0014,Basmati Rice 1 kg,Grains & Rice,1 kg,SUP003,105.00,130.00,17
+P0015,Chana Dal 2 kg,Pulses,2 kg,SUP003,155.00,190.00,13
+P0016,Toor Dal 2 kg,Pulses,2 kg,SUP004,255.00,300.00,7
+P0017,Chana Dal 1 kg,Pulses,1 kg,SUP004,65.00,95.00,16
+P0018,Moong Dal 250 g,Pulses,250 g,SUP004,24.00,35.00,24
+P0019,Urad Dal 2 kg,Pulses,2 kg,SUP004,215.00,290.00,21
+P0020,Urad Dal 500 g,Pulses,500 g,SUP004,62.00,72.00,20
+P0021,Toor Dal 500 g,Pulses,500 g,SUP005,53.00,75.00,23
+P0022,Toor Dal 1 kg,Pulses,1 kg,SUP005,124.00,150.00,19
+P0023,Urad Dal 1 kg,Pulses,1 kg,SUP005,110.00,145.00,13
+P0024,Chana Dal 500 g,Pulses,500 g,SUP005,34.00,48.00,21
+P0025,Moong Dal 2 kg,Pulses,2 kg,SUP005,193.00,280.00,9
+P0026,Moong Dal 500 g,Pulses,500 g,SUP006,50.00,70.00,19
+P0027,Chana Dal 250 g,Pulses,250 g,SUP006,18.00,24.00,20
+P0028,Urad Dal 250 g,Pulses,250 g,SUP006,31.00,36.00,6
+P0029,Sunflower Oil 2 L,Oils & Ghee,2 L,SUP006,257.00,300.00,14
+P0030,Coconut Oil 1 L,Oils & Ghee,1 L,SUP006,171.00,205.00,22
+P0031,Coconut Oil 250 ml,Oils & Ghee,250 ml,SUP007,44.00,51.00,15
+P0032,Ghee 250 ml,Oils & Ghee,250 ml,SUP007,121.00,155.00,12
+P0033,Groundnut Oil 250 ml,Oils & Ghee,250 ml,SUP007,38.00,46.00,23
+P0034,Ghee 1 L,Oils & Ghee,1 L,SUP007,536.00,620.00,6
+P0035,Groundnut Oil 500 ml,Oils & Ghee,500 ml,SUP007,72.00,92.00,9
+P0036,Sunflower Oil 500 ml,Oils & Ghee,500 ml,SUP008,64.00,75.00,15
+P0037,Coconut Oil 2 L,Oils & Ghee,2 L,SUP008,299.00,410.00,24
+P0038,Ghee 2 L,Oils & Ghee,2 L,SUP008,864.00,1240.00,21
+P0039,Ghee 500 ml,Oils & Ghee,500 ml,SUP008,271.00,310.00,23
+P0040,Groundnut Oil 1 L,Oils & Ghee,1 L,SUP008,131.00,185.00,21
+P0041,Sunflower Oil 250 ml,Oils & Ghee,250 ml,SUP009,27.00,38.00,22
+P0042,Sunflower Oil 1 L,Oils & Ghee,1 L,SUP009,115.00,150.00,12
+P0043,Curd Family,Dairy,Family,SUP009,55.00,81.00,23
+P0044,Paneer Value,Dairy,Value,SUP009,188.00,260.00,8
+P0045,Curd Small,Dairy,Small,SUP009,19.00,27.00,8
+P0046,Butter Value,Dairy,Value,SUP010,133.00,156.00,8
+P0047,Paneer Family,Dairy,Family,SUP010,132.00,180.00,21
+P0048,Butter Family,Dairy,Family,SUP010,76.00,108.00,24
+P0049,Curd Regular,Dairy,Regular,SUP010,33.00,45.00,21
+P0050,Curd Value,Dairy,Value,SUP010,84.00,117.00,9
+P0051,Paneer Small,Dairy,Small,SUP011,45.00,60.00,19
+P0052,Milk Small,Dairy,Small,SUP011,16.00,19.00,9
+P0053,Milk Regular,Dairy,Regular,SUP011,26.00,31.00,9
+P0054,Paneer Regular,Dairy,Regular,SUP011,72.00,100.00,20
+P0055,Butter Small,Dairy,Small,SUP011,26.00,36.00,20
+P0056,Butter Regular,Dairy,Regular,SUP012,52.00,60.00,20
+P0057,Bread Value,Bakery,Value,SUP012,83.00,117.00,6
+P0058,Bread Mini,Bakery,Mini,SUP012,20.00,27.00,20
+P0059,Buns Family,Bakery,Family,SUP012,48.00,58.00,23
+P0060,Buns Mini,Bakery,Mini,SUP012,15.00,19.00,12
+P0061,Cake Family,Bakery,Family,SUP013,126.00,144.00,24
+P0062,Bread Regular,Bakery,Regular,SUP013,31.00,45.00,16
+P0063,Cake Value,Bakery,Value,SUP013,166.00,208.00,22
+P0064,Bread Family,Bakery,Family,SUP013,64.00,81.00,7
+P0065,Rusk Family,Bakery,Family,SUP013,69.00,99.00,11
+P0066,Buns Regular,Bakery,Regular,SUP014,22.00,32.00,13
+P0067,Rusk Value,Bakery,Value,SUP014,124.00,143.00,24
+P0068,Cake Regular,Bakery,Regular,SUP014,64.00,80.00,8
+P0069,Rusk Regular,Bakery,Regular,SUP014,44.00,55.00,22
+P0070,Buns Value,Bakery,Value,SUP014,61.00,83.00,16
+P0071,Popcorn Small,Snacks,Small,SUP015,15.00,21.00,12
+P0072,Potato Chips Family,Snacks,Family,SUP015,32.00,45.00,17
+P0073,Murukku Family,Snacks,Family,SUP015,85.00,99.00,17
+P0074,Popcorn Regular,Snacks,Regular,SUP015,27.00,35.00,23
+P0075,Mixture Small,Snacks,Small,SUP015,22.00,27.00,22
+P0076,Mixture Value,Snacks,Value,SUP016,99.00,117.00,15
+P0077,Mixture Regular,Snacks,Regular,SUP016,32.00,45.00,10
+P0078,Potato Chips Regular,Snacks,Regular,SUP016,21.00,25.00,23
+P0079,Potato Chips Small,Snacks,Small,SUP016,11.00,15.00,12
+P0080,Potato Chips Value,Snacks,Value,SUP016,47.00,65.00,14
+P0081,Murukku Value,Snacks,Value,SUP017,104.00,143.00,7
+P0082,Murukku Regular,Snacks,Regular,SUP017,42.00,55.00,14
+P0083,Popcorn Value,Snacks,Value,SUP017,68.00,91.00,10
+P0084,Cola 200 ml,Beverages,200 ml,SUP017,14.00,16.00,24
+P0085,Orange Juice 1 L,Beverages,1 L,SUP017,61.00,80.00,7
+P0086,Cola 2 L,Beverages,2 L,SUP018,138.00,160.00,7
+P0087,Lemon Drink 2 L,Beverages,2 L,SUP018,72.00,100.00,13
+P0088,Buttermilk 2 L,Beverages,2 L,SUP018,60.00,80.00,23
+P0089,Lemon Drink 1 L,Beverages,1 L,SUP018,38.00,50.00,10
+P0090,Buttermilk 500 ml,Beverages,500 ml,SUP018,15.00,20.00,11
+P0091,Orange Juice 200 ml,Beverages,200 ml,SUP019,13.00,16.00,19
+P0092,Orange Juice 500 ml,Beverages,500 ml,SUP019,33.00,40.00,16
+P0093,Cola 500 ml,Beverages,500 ml,SUP019,30.00,40.00,13
+P0094,Lemon Drink 500 ml,Beverages,500 ml,SUP019,21.00,25.00,9
+P0095,Buttermilk 200 ml,Beverages,200 ml,SUP019,6.00,8.00,21
+P0096,Cola 1 L,Beverages,1 L,SUP020,67.00,80.00,20
+P0097,Chilli Powder 500 g,Spices,500 g,SUP020,224.00,275.00,23
+P0098,Turmeric Powder 500 g,Spices,500 g,SUP020,120.00,175.00,14
+P0099,Turmeric Powder 50 g,Spices,50 g,SUP020,16.00,18.00,14
+P0100,Coriander Powder 200 g,Spices,200 g,SUP020,64.00,80.00,17
+P0101,Garam Masala 200 g,Spices,200 g,SUP001,111.00,150.00,22
+P0102,Chilli Powder 200 g,Spices,200 g,SUP001,95.00,110.00,12
+P0103,Chilli Powder 100 g,Spices,100 g,SUP001,45.00,55.00,6
+P0104,Chilli Powder 50 g,Spices,50 g,SUP001,24.00,28.00,12
+P0105,Turmeric Powder 100 g,Spices,100 g,SUP001,24.00,35.00,16
+P0106,Garam Masala 50 g,Spices,50 g,SUP002,31.00,38.00,9
+P0107,Turmeric Powder 200 g,Spices,200 g,SUP002,52.00,70.00,15
+P0108,Coriander Powder 100 g,Spices,100 g,SUP002,30.00,40.00,15
+P0109,Coriander Powder 500 g,Spices,500 g,SUP002,144.00,200.00,18
+P0110,Onion 500 g,Fresh Produce,500 g,SUP002,15.00,20.00,20
+P0111,Tomato 500 g,Fresh Produce,500 g,SUP003,14.00,18.00,11
+P0112,Carrot 1 kg,Fresh Produce,1 kg,SUP003,41.00,55.00,16
+P0113,Onion 250 g,Fresh Produce,250 g,SUP003,9.00,10.00,13
+P0114,Onion 1 kg,Fresh Produce,1 kg,SUP003,29.00,40.00,12
+P0115,Tomato 250 g,Fresh Produce,250 g,SUP003,6.00,9.00,21
+P0116,Potato 250 g,Fresh Produce,250 g,SUP004,8.00,9.00,20
+P0117,Carrot 250 g,Fresh Produce,250 g,SUP004,11.00,14.00,12
+P0118,Tomato 1 kg,Fresh Produce,1 kg,SUP004,26.00,35.00,18
+P0119,Potato 500 g,Fresh Produce,500 g,SUP004,15.00,18.00,6
+P0120,Potato 2 kg,Fresh Produce,2 kg,SUP004,60.00,70.00,9
+P0121,Onion 2 kg,Fresh Produce,2 kg,SUP005,58.00,80.00,22
+P0122,Potato 1 kg,Fresh Produce,1 kg,SUP005,28.00,35.00,9
+P0123,Vermicelli Family,Breakfast,Family,SUP005,63.00,76.00,21
+P0124,Muesli Family,Breakfast,Family,SUP005,217.00,261.00,14
+P0125,Muesli Small,Breakfast,Small,SUP005,68.00,87.00,13
+P0126,Vermicelli Regular,Breakfast,Regular,SUP006,29.00,42.00,15
+P0127,Muesli Regular,Breakfast,Regular,SUP006,108.00,145.00,23
+P0128,Corn Flakes Regular,Breakfast,Regular,SUP006,82.00,115.00,18
+P0129,Corn Flakes Value,Breakfast,Value,SUP006,246.00,299.00,8
+P0130,Vermicelli Small,Breakfast,Small,SUP006,19.00,25.00,20
+P0131,Corn Flakes Family,Breakfast,Family,SUP007,149.00,207.00,19
+P0132,Muesli Value,Breakfast,Value,SUP007,314.00,377.00,6
+P0133,Corn Flakes Small,Breakfast,Small,SUP007,57.00,69.00,18
+P0134,Oats Value,Breakfast,Value,SUP007,192.00,221.00,15
+P0135,Oats Regular,Breakfast,Regular,SUP007,72.00,85.00,19
+P0136,Shampoo Value,Personal Care,Value,SUP008,265.00,312.00,10
+P0137,Face Wash Value,Personal Care,Value,SUP008,225.00,286.00,18
+P0138,Soap Value,Personal Care,Value,SUP008,74.00,91.00,8
+P0139,Shampoo Mini,Personal Care,Mini,SUP008,51.00,72.00,20
+P0140,Shampoo Family,Personal Care,Family,SUP008,158.00,216.00,16
+P0141,Face Wash Family,Personal Care,Family,SUP009,148.00,198.00,18
+P0142,Soap Mini,Personal Care,Mini,SUP009,18.00,21.00,19
+P0143,Toothpaste Value,Personal Care,Value,SUP009,118.00,169.00,6
+P0144,Shampoo Regular,Personal Care,Regular,SUP009,83.00,120.00,17
+P0145,Toothpaste Family,Personal Care,Family,SUP009,81.00,117.00,7
+P0146,Toothpaste Mini,Personal Care,Mini,SUP010,34.00,39.00,12
+P0147,Face Wash Regular,Personal Care,Regular,SUP010,88.00,110.00,13
+P0148,Soap Regular,Personal Care,Regular,SUP010,28.00,35.00,24
+P0149,Scrub Pad Family,Household,Family,SUP010,39.00,45.00,24
+P0150,Floor Cleaner Value,Household,Value,SUP010,215.00,247.00,18
+P0151,Dishwash Liquid Small,Household,Small,SUP011,30.00,42.00,24
+P0152,Scrub Pad Small,Household,Small,SUP011,12.00,15.00,9
+P0153,Dishwash Liquid Regular,Household,Regular,SUP011,52.00,70.00,9
+P0154,Detergent Powder Family,Household,Family,SUP011,128.00,162.00,7
+P0155,Floor Cleaner Regular,Household,Regular,SUP011,73.00,95.00,17
+P0156,Detergent Powder Regular,Household,Regular,SUP012,73.00,90.00,6
+P0157,Floor Cleaner Family,Household,Family,SUP012,144.00,171.00,9
+P0158,Dishwash Liquid Value,Household,Value,SUP012,137.00,182.00,20
+P0159,Detergent Powder Small,Household,Small,SUP012,41.00,54.00,22
+P0160,Scrub Pad Regular,Household,Regular,SUP012,18.00,25.00,23
+P0161,Scrub Pad Value,Household,Value,SUP013,50.00,65.00,24
+P0162,Pasta Value,Packaged Foods,Value,SUP013,131.00,169.00,17
+P0163,Tomato Sauce Regular,Packaged Foods,Regular,SUP013,67.00,90.00,14
+P0164,Noodles Regular,Packaged Foods,Regular,SUP013,14.00,18.00,12
+P0165,Pasta Small,Packaged Foods,Small,SUP013,32.00,39.00,21
+P0166,Tomato Sauce Value,Packaged Foods,Value,SUP014,170.00,234.00,21
+P0167,Noodles Value,Packaged Foods,Value,SUP014,37.00,47.00,6
+P0168,Pickle Value,Packaged Foods,Value,SUP014,141.00,195.00,13
+P0169,Pasta Family,Packaged Foods,Family,SUP014,93.00,117.00,21
+P0170,Pasta Regular,Packaged Foods,Regular,SUP014,49.00,65.00,23
+P0171,Noodles Small,Packaged Foods,Small,SUP015,9.00,11.00,14
+P0172,Pickle Family,Packaged Foods,Family,SUP015,98.00,135.00,12
+P0173,Noodles Family,Packaged Foods,Family,SUP015,27.00,32.00,11
+P0174,Tomato Sauce Family,Packaged Foods,Family,SUP015,134.00,162.00,14
+P0175,Instant Coffee 100 g,Tea & Coffee,100 g,SUP015,118.00,160.00,7
+P0176,Tea Powder 100 g,Tea & Coffee,100 g,SUP016,98.00,120.00,10
+P0177,Green Tea 100 g,Tea & Coffee,100 g,SUP016,91.00,110.00,9
+P0178,Tea Powder 500 g,Tea & Coffee,500 g,SUP016,477.00,600.00,21
+P0179,Filter Coffee 50 g,Tea & Coffee,50 g,SUP016,54.00,72.00,7
+P0180,Green Tea 50 g,Tea & Coffee,50 g,SUP016,47.00,55.00,9
+P0181,Filter Coffee 100 g,Tea & Coffee,100 g,SUP017,110.00,145.00,8
+P0182,Tea Powder 250 g,Tea & Coffee,250 g,SUP017,245.00,300.00,10
+P0183,Instant Coffee 500 g,Tea & Coffee,500 g,SUP017,634.00,800.00,15
+P0184,Tea Powder 50 g,Tea & Coffee,50 g,SUP017,44.00,60.00,23
+P0185,Green Tea 500 g,Tea & Coffee,500 g,SUP017,441.00,550.00,13
+P0186,Filter Coffee 500 g,Tea & Coffee,500 g,SUP018,548.00,725.00,20
+P0187,Green Tea 250 g,Tea & Coffee,250 g,SUP018,219.00,275.00,19
+P0188,Sugar 1 kg,Sugar & Salt,1 kg,SUP018,34.00,48.00,19
+P0189,Iodised Salt 1 kg,Sugar & Salt,1 kg,SUP018,19.00,24.00,15
+P0190,Iodised Salt 5 kg,Sugar & Salt,5 kg,SUP018,89.00,120.00,15
+P0191,Rock Salt 5 kg,Sugar & Salt,5 kg,SUP019,173.00,225.00,13
+P0192,Sugar 5 kg,Sugar & Salt,5 kg,SUP019,201.00,240.00,24
+P0193,Iodised Salt 2 kg,Sugar & Salt,2 kg,SUP019,42.00,48.00,19
+P0194,Rock Salt 1 kg,Sugar & Salt,1 kg,SUP019,33.00,45.00,10
+P0195,Jaggery 500 g,Sugar & Salt,500 g,SUP019,27.00,32.00,8
+P0196,Rock Salt 500 g,Sugar & Salt,500 g,SUP020,18.00,22.00,24
+P0197,Jaggery 5 kg,Sugar & Salt,5 kg,SUP020,250.00,325.00,20
+P0198,Jaggery 2 kg,Sugar & Salt,2 kg,SUP020,107.00,130.00,14
+P0199,Jaggery 1 kg,Sugar & Salt,1 kg,SUP020,51.00,65.00,8
+P0200,Sugar 500 g,Sugar & Salt,500 g,SUP020,21.00,24.00,16
